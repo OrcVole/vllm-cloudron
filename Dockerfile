@@ -7,7 +7,7 @@
 # the multi-gigabyte CUDA torch (field guide gotcha #2). A future GPU variant swaps the +cpu
 # wheel for the +cu129 wheel published in the same upstream release (ADR 0001).
 
-ARG VLLM_VERSION=0.32.0
+ARG VLLM_VERSION=0.34.0
 
 # --- uv, pinned: it installs the interpreter as well as the packages ------------------------
 FROM ghcr.io/astral-sh/uv:0.13.1@sha256:4a1f3666816dafadd20ceb71eac9a7d56d7ef30279f7d64048519ab901ada336 AS uv

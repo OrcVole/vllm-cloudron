@@ -4,6 +4,23 @@ Anonymised. Box-specific detail lives in the maintainer's local notes, not here.
 
 ---
 
+## 2026-11-28: vLLM 0.34.0 (package 0.5.0), local build and smoke
+
+- **Verified.** The 0.34.0 CPU wheel pins `torch==2.14.0+cpu`; the build gate and runtime gate pass.
+  No unresolved native library appears that the 0.4.1 image did not already have.
+- **Verified.** `test/smoke.sh` at an 8 GiB limit and a 4 GiB KV cache failed once at engine start
+  ("Available memory on node 0 (2.41/8.0 GiB) ... less than requested memory for kv (4.0 GiB)") and
+  passed on the second run with the same cached model. vLLM subtracts the whole cgroup usage, reclaimable
+  page cache included, from the limit.
+- **Measured, one sample each, 10 GiB limit, cached model, after one completion:** peak 7.96 GiB on
+  0.4.1 and 8.25 GiB on 0.5.0; anonymous memory 7.25 GiB and 7.42 GiB.
+- **Verified from the source.** Upstream's new default block size (16 to 64) does not change this
+  package: the CPU platform sets 128 for an unspecified block size in 0.32.0 and in 0.34.0.
+- **Verified.** A model cache written by 0.4.1 (`huggingface_hub` 1.x) was reused by 0.5.0
+  (`huggingface_hub` 2.5.0) in the local smoke volumes.
+
+---
+
 ## 2026-07-30: release harvest, three audiences
 
 The 0.1.0 release closed with the full gate ladder passed, the versions channel live and

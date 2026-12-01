@@ -1,3 +1,25 @@
+[0.5.0]
+
+- Update vLLM 0.32.0 to 0.34.0 (through 0.33.0). A minor, not a patch, because upstream lists breaking
+  changes. Those that can matter to this CPU package:
+  - Model Runner V1 is removed; `VLLM_USE_V2_MODEL_RUNNER` is gone, and setting it to anything but `1`
+    now fails at startup. The package does not set it.
+  - Removed: the Medusa and MLP speculators, QuTLASS / `fp_quant` checkpoints, the Marlin W4A8 paths, and
+    the Keye-VL models. If `LLM_MODEL` or `LLM_EXTRA_ARGS` uses one, change it before updating.
+  - `--mamba-cache-mode` now has no effect, and `--ir-op-priority` and the LM Format Enforcer
+    structured-output backend are deprecated.
+  - API: requests sent while generation is paused return HTTP 503; beam search scores are normalised by
+    generated length; LoRA adapters on modules vLLM does not wrap are refused.
+  - `huggingface_hub` 2.0 or newer is required.
+- Security (upstream's release notes): per-request budgets for downloaded and decoded media bytes
+  (#61226); speculator checkpoint metadata can no longer reference local verifier paths (#61587); a
+  regular-expression denial of service in the validation-error sanitiser fixed (#52120); FunAudioChat
+  audio bounded to the profiled duration (#57411); refreshed CA certificates (#62868); raised dependency
+  floors including aiohttp, Pillow, filelock and OpenTelemetry (#62835, #63574).
+- Memory is tight with the default settings (a 4 GiB KV cache inside the 10 GiB limit). If a start logs
+  "less than requested memory for kv", raise the memory limit or set `VLLM_CPU_KVCACHE_SPACE=2`. In
+  testing, 0.4.1 hit this on one first start and then restarted by itself; four starts of 0.5.0 did not.
+
 [0.4.1]
 
 - Base image cloudron/base 6.0.0 to 6.0.1: Ubuntu security updates, including the removal of the compromised eMudhra emSign ECC Root CA - G3 from the trusted certificates.
